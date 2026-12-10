@@ -1,0 +1,19 @@
+{
+  "name": "shipgate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Release readiness scoring for Jira and Confluence, exposed to Rovo agents and MCP clients.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node --check src/index.js && node --check src/api.js && node --check src/resolvers/index.js"
+  },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/bridge": "latest",
+    "@forge/react": "latest",
+    "@forge/resolver": "latest",
+    "react": "^18.3.1"
+  }
+}
