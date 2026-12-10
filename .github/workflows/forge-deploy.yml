@@ -1,0 +1,77 @@
+name: Forge deploy
+
+# Deploys the ShipGate Forge app from this repository.
+# Requires repository secrets:
+#   FORGE_EMAIL       Atlassian account email that owns the app
+#   FORGE_API_TOKEN   Atlassian API token (Forge scopes) for that account
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Forge environment to deploy to
+        type: choice
+        default: production
+        options:
+          - production
+          - staging
+          - default
+  push:
+    branches: [main]
+    paths:
+      - manifest.yml
+      - package.json
+      - "src/**"
+      - "resources/**"
+      - "skills/**"
+      - "scripts/**"
+      - ".github/workflows/forge-deploy.yml"
+
+concurrency:
+  group: forge-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: forge deploy (${{ inputs.environment || 'production' }})
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      FORGE_ENVIRONMENT: ${{ inputs.environment || 'production' }}
+    steps:
+      - name: Check secrets are present
+        run: |
+          test -n "$FORGE_EMAIL" || { echo "::error::FORGE_EMAIL secret is missing"; exit 1; }
+          test -n "$FORGE_API_TOKEN" || { echo "::error::FORGE_API_TOKEN secret is missing"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Forge CLI
+        run: npm install --global @forge/cli@16
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Who am I
+        run: forge whoami
+
+      - name: Lint the manifest
+        run: forge lint --non-interactive || true
+
+      - name: Deploy
+        run: forge deploy --environment "$FORGE_ENVIRONMENT" --non-interactive
+
+      - name: Next step (install on a Jira site)
+        if: always()
+        run: |
+          echo "Deployed environment: $FORGE_ENVIRONMENT"
+          echo "To install on a Jira Cloud site, run locally or in a shell with the same two env vars:"
+          echo "  forge install --site <your-site>.atlassian.net --product jira"
