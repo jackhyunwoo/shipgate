@@ -97,13 +97,26 @@ Prerequisites: Node.js 20+, the Forge CLI, a free Atlassian Cloud developer site
 npm install -g @forge/cli
 forge login
 
-cd work/codegeist-2026
+# from the repository root
 npm install
 python3 tools/preflight.py        # checks manifest ↔ handlers before upload
-forge register                    # replaces the placeholder app.id
-forge deploy
+forge deploy                      # the manifest already carries the app id
 forge install                     # choose Jira, then Confluence
 ```
+
+The app is registered as `ari:cloud:ecosystem::app/807bf30d-1493-4afb-9b6f-500ad96fa04f`,
+so `forge register` is no longer needed.
+
+### Automatic deploy
+
+`.github/workflows/forge-deploy.yml` deploys to production on every push to `main`
+that touches the manifest, `src/`, `resources/`, `skills/` or `scripts/`, and can be
+started by hand from the Actions tab. It needs two repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `FORGE_EMAIL` | the Atlassian account that owns the app |
+| `FORGE_API_TOKEN` | an Atlassian API token created with the **Forge** app and its recommended scopes |
 
 Full walkthrough with the exact prompts: [`docs/INSTALL-5MIN.md`](docs/INSTALL-5MIN.md).
 
@@ -114,6 +127,7 @@ The app needs these scopes (declared in `manifest.yml`):
 | `read:jira-work` | search issues, read the issue behind the panel |
 | `write:jira-work` | post the go/no-go comment, only when asked |
 | `read:confluence-content.all` | read decision pages and their labels |
+| `search:confluence` | the CQL search call that lists decision pages |
 
 ## Use it
 
