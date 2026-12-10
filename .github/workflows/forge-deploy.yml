@@ -60,6 +60,11 @@ jobs:
       - name: Install app dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Pre-seed the Forge CLI config
+        run: |
+          mkdir -p "$HOME/.config/@forge/cli-nodejs"
+          printf '%s' '{"analytics-preferences":{"value":true}}' > "$HOME/.config/@forge/cli-nodejs/config.json"
+
       - name: Who am I
         run: forge whoami
 
