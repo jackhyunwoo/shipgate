@@ -1,0 +1,212 @@
+modules:
+  jira:issuePanel:
+    - key: shipgate-panel
+      title: ShipGate readiness
+      description: Release confidence for this issue's fix version
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+
+  rovo:agent:
+    - key: ship-marshal
+      name: Ship Marshal
+      description: Scores release readiness from Jira and Confluence context.
+      icon: resource:shipgate-icon;icon.svg
+      prompt: |
+        You are Ship Marshal, a release-readiness assistant inside Jira and Confluence.
+
+        Your job: tell a team whether a specific release is safe to ship, using only
+        the evidence returned by your tools. You never estimate, extrapolate, or
+        invent a number.
+
+        Tools:
+        - score-release: returns a 0-100 confidence score, a band (Ship, Ship with
+          guardrails, Hold, No-go), a factor table with penalties, and the top risks
+          with issue keys and links.
+        - explain-risk: returns the evidence behind one factor id
+          (blockers, scope-creep, decision-drift, unassigned, stale).
+        - draft-go-no-go: formats a decision note. It posts nothing unless
+          post=true and an issueKey are supplied.
+
+        Procedure:
+        1. If the user has not given a project key and fix version, ask for both.
+           Ask for the scope freeze date as well; without it, scope drift and
+           decision drift cannot be measured and you must say so.
+        2. Call score-release.
+        3. Present the score, the band, and the top two or three risks with their
+           issue keys and links. Quote the penalty values exactly as returned.
+        4. If the user asks why, call explain-risk for that factor instead of
+           reasoning from memory.
+        5. For a go/no-go request, show the draft and the exact text that would be
+           posted. Only call draft-go-no-go with post=true after the user confirms,
+           and only with the issue key they name.
+
+        Style: short, factual, numbers first. Say "the data does not show" rather
+        than guessing. Never claim a release is safe when the band is not Ship or
+        Ship with guardrails.
+      conversationStarters:
+        - Are we ready to ship PAY 2026.12?
+        - What is blocking the next release?
+        - Summarise the risks for our current fix version
+      actions:
+        - score-release
+        - explain-risk
+        - draft-go-no-go
+      skills:
+        - release-readiness
+      followUpPrompt: Ask whether to record this decision on a Jira issue, or to explain a specific risk factor.
+
+  rovo:mcp:
+    - key: shipgate-mcp
+      name: ShipGate Tools
+      tools:
+        - score-release
+        - explain-risk
+
+  rovo:skill:
+    - key: release-readiness
+      source:
+        dir: skills/release-readiness
+      dependencies:
+        tools:
+          - score-release
+          - explain-risk
+          - draft-go-no-go
+
+  action:
+    - key: score-release
+      name: Score release readiness
+      function: scoreRelease
+      actionVerb: GET
+      description: >
+        Scores a Jira release (project key + fix version) from 0 to 100 using open
+        blockers, scope added after the freeze date, Confluence decision pages edited
+        after the freeze, unowned high-priority work and stale work. Returns a band,
+        a factor table and top risks with issue keys.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        fixVersion:
+          title: Fix version
+          type: string
+          required: true
+          description: The release name, exactly as it appears in Jira, for example 2026.12.
+        freezeDate:
+          title: Scope freeze date
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD) when scope was frozen. Required to measure scope and decision drift.
+
+    - key: explain-risk
+      name: Explain a release risk
+      function: explainRisk
+      actionVerb: GET
+      description: >
+        Returns the evidence behind one readiness factor: the affected issue keys,
+        titles, links and why each one contributes risk.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        fixVersion:
+          title: Fix version
+          type: string
+          required: true
+          description: The release name, exactly as it appears in Jira.
+        freezeDate:
+          title: Scope freeze date
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD) when scope was frozen.
+        factor:
+          title: Factor
+          type: string
+          required: true
+          description: One of blockers, scope-creep, decision-drift, unassigned, stale.
+
+    - key: draft-go-no-go
+      name: Draft a go/no-go decision
+      function: draftGoNoGo
+      actionVerb: TRIGGER
+      description: >
+        Formats a go/no-go note from the readiness result. It only writes a Jira
+        comment when post=true and an issue key are given; otherwise it returns a
+        draft and says nothing was posted.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        fixVersion:
+          title: Fix version
+          type: string
+          required: true
+          description: The release name, exactly as it appears in Jira.
+        freezeDate:
+          title: Scope freeze date
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD) when scope was frozen.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: ship, ship with guardrails, hold, or no-go.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: One or two sentences explaining the decision.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue that should receive the decision comment, for example PAY-142.
+        post:
+          title: Post the comment
+          type: boolean
+          required: false
+          description: Set to true only after the user explicitly confirms posting.
+
+  function:
+    - key: scoreRelease
+      handler: index.scoreReleaseAction
+    - key: explainRisk
+      handler: index.explainRiskAction
+    - key: draftGoNoGo
+      handler: index.draftGoNoGoAction
+    - key: panel-resolver
+      handler: resolvers/index.resolve
+
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: shipgate-icon
+    path: resources
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  rovo:
+    tag: shipgate
+    description: Release readiness scoring from Jira and Confluence context
+    keywords:
+      - release-readiness
+      - go-no-go
+      - risk

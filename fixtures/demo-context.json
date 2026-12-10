@@ -1,0 +1,76 @@
+{
+  "projectKey": "PAY",
+  "fixVersion": "2026.12",
+  "freezeDate": "2026-12-05",
+  "site": "https://acme.atlassian.net",
+  "issues": [
+    {
+      "key": "PAY-431",
+      "summary": "Retry loop drops the idempotency key",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "High",
+      "type": "Bug",
+      "created": "2026-12-01T09:12:00Z",
+      "updated": "2026-12-08T16:40:00Z",
+      "assignee": "Alice Kim",
+      "url": "https://acme.atlassian.net/browse/PAY-431",
+      "labels": ["payments"]
+    },
+    {
+      "key": "PAY-455",
+      "summary": "Add retry budget to the checkout client",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Medium",
+      "type": "Story",
+      "created": "2026-12-06T11:00:00Z",
+      "updated": "2026-12-07T09:00:00Z",
+      "assignee": null,
+      "url": "https://acme.atlassian.net/browse/PAY-455",
+      "labels": []
+    },
+    {
+      "key": "PAY-460",
+      "summary": "Refund webhook returns 500 on duplicate events",
+      "status": "In Review",
+      "statusCategory": "indeterminate",
+      "priority": "Low",
+      "type": "Bug",
+      "created": "2026-11-10T08:00:00Z",
+      "updated": "2026-12-04T10:00:00Z",
+      "assignee": "Bob Singh",
+      "url": "https://acme.atlassian.net/browse/PAY-460",
+      "labels": []
+    },
+    {
+      "key": "PAY-462",
+      "summary": "Ledger export uses the UTC day boundary",
+      "status": "Done",
+      "statusCategory": "done",
+      "priority": "Medium",
+      "type": "Task",
+      "created": "2026-11-18T08:00:00Z",
+      "updated": "2026-12-02T10:00:00Z",
+      "assignee": "Alice Kim",
+      "url": "https://acme.atlassian.net/browse/PAY-462",
+      "labels": []
+    }
+  ],
+  "pages": [
+    {
+      "id": "771204",
+      "title": "ADR-14: payment retry policy",
+      "updated": "2026-12-07T13:20:00Z",
+      "labels": ["adr", "payments"],
+      "url": "https://acme.atlassian.net/wiki/spaces/PAY/pages/771204/ADR-14"
+    },
+    {
+      "id": "769001",
+      "title": "Payments on-call runbook",
+      "updated": "2026-11-21T09:00:00Z",
+      "labels": ["runbook"],
+      "url": "https://acme.atlassian.net/wiki/spaces/PAY/pages/769001/runbook"
+    }
+  ]
+}
