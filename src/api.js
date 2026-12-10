@@ -1,6 +1,6 @@
 /** Thin adapter over the Forge API. Kept separate so lib/ stays testable. */
 
-import { api, route } from '@forge/api';
+import { asUser as forgeAsUser, route } from '@forge/api';
 
 async function body(response, what) {
   if (!response.ok) {
@@ -12,7 +12,7 @@ async function body(response, what) {
 
 let cachedSite = null;
 
-export function createForgeApi(client = api) {
+export function createForgeApi(client = { asUser: () => forgeAsUser() }) {
   const asUser = client.asUser();
 
   async function siteUrl() {
