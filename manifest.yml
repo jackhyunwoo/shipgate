@@ -3,6 +3,7 @@ modules:
     - key: shipgate-panel
       title: ShipGate readiness
       description: Release confidence for this issue's fix version
+      icon: resource:shipgate-icon;icon.svg
       resource: panel
       resolver:
         function: panel-resolver
@@ -80,10 +81,9 @@ modules:
       function: scoreRelease
       actionVerb: GET
       description: >
-        Scores a Jira release (project key + fix version) from 0 to 100 using open
-        blockers, scope added after the freeze date, Confluence decision pages edited
-        after the freeze, unowned high-priority work and stale work. Returns a band,
-        a factor table and top risks with issue keys.
+        Scores a release 0-100 from open blockers, post-freeze scope, changed
+        decisions, unowned high-priority work and stale work. Returns a band, a
+        factor table and top risks with issue keys.
       inputs:
         projectKey:
           title: Project key
@@ -196,6 +196,7 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:confluence-content.all
+    - search:confluence
 
 app:
   runtime:
@@ -203,10 +204,3 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/807bf30d-1493-4afb-9b6f-500ad96fa04f
-  rovo:
-    tag: shipgate
-    description: Release readiness scoring from Jira and Confluence context
-    keywords:
-      - release-readiness
-      - go-no-go
-      - risk
