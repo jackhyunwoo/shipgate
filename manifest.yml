@@ -202,7 +202,7 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/807bf30d-1493-4afb-9b6f-500ad96fa04f
   rovo:
     tag: shipgate
     description: Release readiness scoring from Jira and Confluence context
