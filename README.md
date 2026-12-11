@@ -91,6 +91,13 @@ in the Rovo conversation.
 
 ## Install (5 minutes)
 
+**Judges and reviewers — no build needed.** Open
+[**jackhyunwoo.github.io/shipgate**](https://jackhyunwoo.github.io/shipgate/), pick a Jira Cloud
+site where you are an admin, keep **Jira and Confluence** ticked, and press **Install**. Then
+open any issue that has a fix version and choose **Apps → ShipGate readiness**.
+
+To build and deploy it yourself, continue below.
+
 Prerequisites: Node.js 20+, the Forge CLI, a free Atlassian Cloud developer site.
 
 ```sh
