@@ -13,7 +13,7 @@
     "@forge/api": "latest",
     "@forge/bridge": "latest",
     "@forge/react": "^12.6.1",
-    "@forge/resolver": "latest",
+    "@forge/resolver": "^2.0.2",
     "react": "^18.3.1"
   }
 }

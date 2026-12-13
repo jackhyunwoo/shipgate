@@ -1,12 +1,11 @@
-import Resolver from '@forge/resolver';
+import * as ResolverPackage from '@forge/resolver';
 
 import { createForgeApi } from '../api.js';
 import { readinessFor } from '../lib/collect.js';
 
-const resolver = new Resolver();
 const api = createForgeApi();
 
-resolver.define('getReadiness', async (request) => {
+async function getReadiness(request) {
   const issueKey = request?.context?.extension?.issue?.key;
   if (!issueKey) {
     return { state: 'no-issue' };
@@ -25,6 +24,29 @@ resolver.define('getReadiness', async (request) => {
     console.error('[shipgate] panel failed', error);
     return { state: 'error', message: error?.message || 'unknown error' };
   }
-});
+}
 
-export const resolve = resolver.getDefinitions();
+/* @forge/resolver is CommonJS and exports the class as `default`; depending on
+ * how the function bundle treats that module, a default import can arrive as
+ * the namespace object instead of the class ("... is not a constructor").
+ * Prefer the named `makeResolver` factory and fall back to the constructor. */
+function buildDefinitions() {
+  const { makeResolver } = ResolverPackage;
+  if (typeof makeResolver === 'function') {
+    return makeResolver({ getReadiness });
+  }
+
+  const ResolverClass = [
+    ResolverPackage.default?.default,
+    ResolverPackage.default,
+    ResolverPackage,
+  ].find((candidate) => typeof candidate === 'function');
+
+  if (!ResolverClass) {
+    throw new Error('@forge/resolver did not provide a resolver constructor');
+  }
+
+  return new ResolverClass().define('getReadiness', getReadiness).getDefinitions();
+}
+
+export const resolve = buildDefinitions();
