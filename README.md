@@ -1,5 +1,16 @@
 # ShipGate
 
+**ShipGate: Turning Scattered Jira & Confluence Signals into an Auditable Release Gate**
+
+ShipGate turns scattered Jira issues and Confluence decision pages (`decision`/`adr`)
+into an auditable **0–100 release confidence score** and an explicit go/no-go gate.
+Instead of showing raw issue counts, it evaluates five deterministic risk factors — open
+blockers, post-freeze scope creep, changed Confluence decisions, unowned high-priority
+work, and stale work — and attaches exact issue keys and page links to every deducted
+point. Delivered as a Rovo agent (*Ship Marshal*), read-only MCP tools (`score-release`,
+`explain-risk`), and a Jira issue panel, ShipGate keeps write actions (`draft-go-no-go`)
+strictly behind explicit user confirmation before posting a decision comment to Jira.
+
 **Release confidence from context you already have.** A Forge app for Jira and
 Confluence that turns open blockers, post-freeze scope, changed decisions and unowned
 work into one explainable 0–100 score — as a Rovo agent, as MCP tools for any AI
@@ -28,6 +39,20 @@ ShipGate reads exactly those signals, scores them with a formula the team can au
 and reports the evidence — issue keys and page links — next to every point it deducts.
 It never guesses: the score is 100 minus the weighted factors, and each factor lists
 what it counted.
+
+## What makes this different from a Jira dashboard
+
+A dashboard shows counts. A release gate has to answer *“may we ship, and why not?”* —
+with evidence someone can check. The whole loop is five steps, and every step runs on
+data the team already has:
+
+| Step | What the team does | What ShipGate actually runs | How it differs from a dashboard or a simple automation |
+| --- | --- | --- | --- |
+| 1. Read the release | enters `projectKey`, `fixVersion`, `freezeDate` | `score-release` collects Jira (JQL) and Confluence (CQL over `decision`/`adr`) in one pass | decisions changed in Confluence are folded into the same score as the issues, not a separate page nobody opens |
+| 2. Score the risk | nothing — it is computed | pure `scoreRelease()` sums the five weighted factors into 0–100 and a band | same inputs always give the same number (36 `node:test` cases), so no estimate and no hallucinated score |
+| 3. See the blockers | asks “why?” | `explain-risk` lists the issue keys and page links behind each deducted point (e.g. `PAY-431` −35.4, ADR change −12) | not “3 blockers” but “these issues cost these points” |
+| 4. Fix and re-measure | resolves blockers, assigns owners, re-runs | the score is recomputed and the band moves to `Ship` / `Ship with guardrails` | external MCP clients can only reach the two read-only tools, so the numbers cannot be edited from outside |
+| 5. Record the decision | confirms ship or hold | `draft-go-no-go` shows the draft; the Jira comment is written only with `post=true` and a named issue key | the agent never writes to Jira on its own — two explicit steps, then the rationale is recorded permanently |
 
 ## The score
 
@@ -127,6 +152,18 @@ started by hand from the Actions tab. It needs two repository secrets:
 
 Full walkthrough with the exact prompts: [`docs/INSTALL-5MIN.md`](docs/INSTALL-5MIN.md).
 
+### Proof it installs and runs (verified 2026-12-13)
+
+| Check | State | Evidence |
+| --- | --- | --- |
+| Forge share-install link | issued | `https://jackhyunwoo.github.io/shipgate/` redirects to the Atlassian install URL (`Distribution: Sharing with anyone`) |
+| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.2.0` in `production` |
+| Least privilege | matches the code | `read:jira-work`, `write:jira-work`, `read:confluence-content.all`, `search:confluence` — nothing else (`manifest.yml`) |
+| Data isolation over MCP | matches the code | `rovo:mcp` exposes only `score-release` and `explain-risk`; `draft-go-no-go` is not exposed |
+| Trial and cost during judging | no charge | Jira/Confluence Premium trial runs to 2027-01-10, no payment method attached |
+| Demo video | public | `https://youtu.be/LmvdV2AvXHI` |
+| Offline review, no account | ready | `node scripts/demo.mjs` reproduces `44/100 — Hold` from fixtures; `python3 tools/preflight.py`; `node --test tests/*.test.js` (36 tests) |
+
 The app needs these scopes (declared in `manifest.yml`):
 
 | Scope | Why |
@@ -170,7 +207,7 @@ node --check src/index.js src/api.js src/resolvers/index.js
 normalization of Jira and Confluence payloads, JQL/CQL escaping, and the brief format.
 `preflight.py` catches the failures Forge reports after upload: an action pointing at a
 missing function, a skill whose directory name does not match its frontmatter, an MCP
-tool that is not an action, `app.rovo` limits, missing resource paths.
+tool that is not an action, `rovo` metadata limits, missing resource paths.
 
 ## Design notes
 

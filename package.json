@@ -6,7 +6,7 @@
   "description": "Release readiness scoring for Jira and Confluence, exposed to Rovo agents and MCP clients.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "check": "node --check src/index.js && node --check src/api.js && node --check src/resolvers/index.js"
   },
   "dependencies": {

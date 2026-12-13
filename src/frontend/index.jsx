@@ -3,6 +3,7 @@ import { invoke } from '@forge/bridge';
 import {
   Box,
   Button,
+  ForgeReconciler,
   Heading,
   Inline,
   Lozenge,
@@ -40,7 +41,7 @@ function RiskRow({ factor }) {
   );
 }
 
-export default function ShipGatePanel() {
+function ShipGatePanel() {
   const [state, setState] = useState({ status: 'loading' });
 
   const load = useCallback(async () => {
@@ -134,3 +135,12 @@ export default function ShipGatePanel() {
     </Box>
   );
 }
+
+// UI Kit 2 (render: native) mounts the panel only through ForgeReconciler.
+ForgeReconciler.render(
+  <React.StrictMode>
+    <ShipGatePanel />
+  </React.StrictMode>
+);
+
+export default ShipGatePanel;

@@ -10,7 +10,29 @@ Replace the `<...>` values (installation link, repo, video) before submitting.
 
 ## Project name
 
-**ShipGate**
+**ShipGate** — *Turning Scattered Jira & Confluence Signals into an Auditable Release Gate*
+
+> 국문 제목안: **Jira와 Confluence의 릴리스 조건을 실제 승인 게이트로 연결하는 ShipGate**
+
+## One-paragraph pitch (project description opener)
+
+ShipGate turns scattered Jira issues and Confluence decision pages (`decision`/`adr`)
+into an auditable **0–100 release confidence score** and an explicit go/no-go gate.
+Instead of showing raw issue counts, it evaluates five deterministic risk factors — open
+blockers, post-freeze scope creep, changed Confluence decisions, unowned high-priority
+work, and stale work — and attaches exact issue keys and page links to every deducted
+point. Delivered as a Rovo agent (*Ship Marshal*), read-only MCP tools (`score-release`,
+`explain-risk`), and a Jira issue panel, ShipGate keeps write actions (`draft-go-no-go`)
+strictly behind explicit user confirmation before posting a decision comment to Jira.
+
+> 국문 첫 문단: “이번 버전 배포해도 되나요?”라는 질문에 회의실의 기억력 대신 Jira 이슈와
+> Confluence 의사결정 문서(`decision`/`adr`)의 실제 데이터로 답하는 Atlassian Forge 앱입니다.
+> ShipGate는 미해결 블로커·프리즈 이후 추가된 스코프·변경된 의사결정·담당자 없는 고우선순위
+> 작업·14일 이상 방치된 작업 5가지 신호를 순수 함수(`scoreRelease`)로 계산해 0~100점 신뢰도와
+> 4단계 판정(Ship / Ship with guardrails / Hold / No-go), 그리고 감점된 모든 점수의 이슈 키·페이지
+> 링크 근거를 함께 제시합니다. Rovo 에이전트(*Ship Marshal*), 읽기 전용 MCP 도구 2종
+> (`score-release`, `explain-risk`), Jira 이슈 패널로 제공되며, 최종 Go/No-Go 기록
+> (`draft-go-no-go`)은 반드시 사용자 확인(`post=true` + 이슈 키 지정)을 거친 뒤 Jira 코멘트로 남깁니다.
 
 ## Elevator pitch (≤ 200 chars)
 
@@ -59,7 +81,6 @@ with each penalty, the top risks with issue keys and links, and a recommendation
 from the data.
 
 It is delivered three ways:
-
 1. **Rovo agent — Ship Marshal.** Asks for the three inputs, calls the tools, reports the
    band and evidence, and never estimates. A `rovo:skill` playbook defines the procedure,
    band semantics, honest-interpretation rules and error handling.
@@ -72,6 +93,28 @@ It is delivered three ways:
 Recording a decision is a two-step write: `draft-go-no-go` returns “Draft only — nothing
 was posted” unless `post=true` and an issue key are supplied, and the agent prompt
 requires explicit user confirmation before that call.
+
+## Why this is a gate, not another dashboard — the release in five steps
+
+| Step | What the team does | What ShipGate actually runs | How it differs from a dashboard or a simple automation |
+| --- | --- | --- | --- |
+| 1. Read the release | enters `projectKey`, `fixVersion`, `freezeDate` | `score-release` collects Jira (JQL) and Confluence (CQL over `decision`/`adr`) in one pass | decisions changed in Confluence are folded into the same score as the issues, not a separate page nobody opens |
+| 2. Score the risk | nothing — it is computed | pure `scoreRelease()` sums the five weighted factors into 0–100 and a band | same inputs always give the same number (36 `node:test` cases): no estimate, no hallucinated score |
+| 3. See the blockers | asks “why?” | `explain-risk` lists the issue keys and page links behind each deducted point (e.g. `PAY-431` −35.4, ADR change −12) | not “3 blockers” but “these issues cost these points” |
+| 4. Fix and re-measure | resolves blockers, assigns owners, re-runs | the score is recomputed and the band moves to `Ship` / `Ship with guardrails` | external MCP clients can only reach the two read-only tools, so the numbers cannot be edited from outside |
+| 5. Record the decision | confirms ship or hold | `draft-go-no-go` shows the draft; the Jira comment is written only with `post=true` and a named issue key | the agent never writes to Jira on its own: two explicit steps, then the rationale is recorded permanently |
+
+## Does it install and run? (verified 2026-12-13)
+
+| Check | State | Evidence |
+| --- | --- | --- |
+| Forge share-install link | issued | `https://jackhyunwoo.github.io/shipgate/` redirects to the Atlassian install URL (`Distribution: Sharing with anyone`) |
+| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.2.0` in `production` |
+| Least privilege | matches the code | `read:jira-work`, `write:jira-work`, `read:confluence-content.all`, `search:confluence` — nothing else (`manifest.yml`) |
+| Data isolation over MCP | matches the code | `rovo:mcp` exposes only `score-release` and `explain-risk`; `draft-go-no-go` is not exposed |
+| Trial and cost during judging | no charge | Jira/Confluence Premium trial runs to 2027-01-10, no payment method attached |
+| Demo video | public | `https://youtu.be/LmvdV2AvXHI` |
+| Offline review, no account | ready | `node scripts/demo.mjs` reproduces `44/100 — Hold` from fixtures; `python3 tools/preflight.py`; `node --test tests/*.test.js` (36 tests) |
 
 ## How we built it
 
@@ -88,7 +131,7 @@ requires explicit user confirmation before that call.
 * **UI Kit 2 panel.** `jira:issuePanel` with `render: native`, resolver `getReadiness`,
   and `@forge/bridge` `invoke` on the client.
 * **Preflight instead of guesswork.** `tools/preflight.py` validates the manifest against
-  the handlers, skill directory, `app.rovo` limits and resource paths — the failures Forge
+  the handlers, skill directory, `rovo` metadata and resource paths — the failures Forge
   only reports after upload.
 * **36 tests** with `node:test`: caps, age weighting, band boundaries, determinism, JQL/CQL
   escaping (including quote injection), normalization and brief formatting.
@@ -104,8 +147,10 @@ requires explicit user confirmation before that call.
   honestly: without a freeze date, two of five signals are reported as unmeasured.
 * **Keeping writes safe.** Agents are eager. The write action is separate, refuses without
   an issue key, and returns a draft by default; the prompt requires confirmation.
-* **Preview features.** `rovo:skill` and `rovo:mcp` are Preview, and `app.rovo` metadata
-  became mandatory for MCP apps from January 5, 2027 — so it is declared now.
+* **Preview features.** `rovo:skill` and `rovo:mcp` are Preview features whose APIs can
+  change. The app keeps its own manifest contract minimal: the current manifest schema
+  rejects an `app.rovo` block, so the Rovo surfaces are declared only through the
+  `rovo:agent`, `rovo:skill` and `rovo:mcp` modules.
 
 ## Accomplishments
 
@@ -147,9 +192,9 @@ requires explicit user confirmation before that call.
 
 ## Try it out
 
-* Installation link: `<SHARE APP LINK>`
+* Installation link: https://jackhyunwoo.github.io/shipgate/ (redirects to the Atlassian share link)
 * Code repository: <https://github.com/jackhyunwoo/shipgate>
-* Demo video: `<YOUTUBE URL>`
+* Demo video: https://youtu.be/LmvdV2AvXHI
 * Local demo, no login: `node scripts/demo.mjs`
 
 ## Submission checklist

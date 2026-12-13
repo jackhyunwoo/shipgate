@@ -9,7 +9,7 @@ checks the failures that are cheap to catch locally:
   * every function handler points at a file that exports that symbol
   * `rovo:mcp` tools, `rovo:agent` actions and skills reference real modules
   * `rovo:skill` directories contain a SKILL.md with matching frontmatter
-  * `app.rovo` limits (tag <= 8, description <= 100, keywords <= 50)
+  * `app.rovo` limits when the block is present (tag <= 8, description <= 100, keywords <= 50)
   * resource paths exist
   * display-name length limits (agent/MCP name <= 30)
 
@@ -171,9 +171,13 @@ def main() -> int:
         if len(text.splitlines()) > 500:
             warn(f"{source}/SKILL.md exceeds 500 lines")
 
-    # app.rovo metadata (required for rovo:skill / rovo:mcp)
+    # app.rovo metadata (optional: the current manifest schema rejects the block, so its
+    # absence is fine — limits are still checked when it is present)
     if (skills or mcps) and "rovo" not in app:
-        error("app.rovo metadata is required when rovo:skill or rovo:mcp is defined")
+        warn(
+            "app.rovo metadata is absent; the current manifest schema rejects that block, "
+            "so Rovo surfaces are declared through rovo:agent / rovo:skill / rovo:mcp only"
+        )
     rovo = app.get("rovo") or {}
     if rovo:
         if len(str(rovo.get("tag", ""))) > 8:
