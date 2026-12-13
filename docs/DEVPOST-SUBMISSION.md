@@ -36,9 +36,9 @@ strictly behind explicit user confirmation before posting a decision comment to 
 
 ## Elevator pitch (≤ 200 chars)
 
-Release confidence from context you already have: an explainable 0–100 score built from
-Jira blockers, post-freeze scope and changed Confluence decisions — as a Rovo agent, MCP
-tools and a Jira panel.
+ShipGate turns scattered Jira & Confluence signals into an auditable release gate: a
+deterministic 0-100 score with the issue key behind every deducted point — Rovo agent, MCP
+tools, Jira panel.  *(194 chars — this is what Devpost now shows)*
 
 ## Category
 
@@ -109,7 +109,8 @@ requires explicit user confirmation before that call.
 | Check | State | Evidence |
 | --- | --- | --- |
 | Forge share-install link | issued | `https://jackhyunwoo.github.io/shipgate/` redirects to the Atlassian install URL (`Distribution: Sharing with anyone`) |
-| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.2.0` in `production` |
+| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.5.0` in `production` |
+| The issue panel, live | done | `SCRUM-1` (fix version `2026.12`) renders **Hold · 58/100** with Open blockers −34 (`SCRUM-5`), unowned work −8 and the recommendation |
 | Least privilege | matches the code | `read:jira-work`, `write:jira-work`, `read:confluence-content.all`, `search:confluence` — nothing else (`manifest.yml`) |
 | Data isolation over MCP | matches the code | `rovo:mcp` exposes only `score-release` and `explain-risk`; `draft-go-no-go` is not exposed |
 | Trial and cost during judging | no charge | Jira/Confluence Premium trial runs to 2027-01-10, no payment method attached |

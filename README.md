@@ -157,12 +157,13 @@ Full walkthrough with the exact prompts: [`docs/INSTALL-5MIN.md`](docs/INSTALL-5
 | Check | State | Evidence |
 | --- | --- | --- |
 | Forge share-install link | issued | `https://jackhyunwoo.github.io/shipgate/` redirects to the Atlassian install URL (`Distribution: Sharing with anyone`) |
-| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.2.0` in `production` |
+| Installed on a real site | done — Jira + Confluence | `https://shipgate2026.atlassian.net`, project `SCRUM`, app version `2.5.0` in `production` |
+| The issue panel, live | done | `SCRUM-1` (fix version `2026.12`) renders **Hold · 58/100** with Open blockers −34 (`SCRUM-5`), unowned work −8 and the recommendation — screenshot in `work/shipgate-install/evidence/` |
 | Least privilege | matches the code | `read:jira-work`, `write:jira-work`, `read:confluence-content.all`, `search:confluence` — nothing else (`manifest.yml`) |
 | Data isolation over MCP | matches the code | `rovo:mcp` exposes only `score-release` and `explain-risk`; `draft-go-no-go` is not exposed |
 | Trial and cost during judging | no charge | Jira/Confluence Premium trial runs to 2027-01-10, no payment method attached |
 | Demo video | public | `https://youtu.be/LmvdV2AvXHI` |
-| Offline review, no account | ready | `node scripts/demo.mjs` reproduces `44/100 — Hold` from fixtures; `python3 tools/preflight.py`; `node --test tests/*.test.js` (36 tests) |
+| Offline review, no account | ready | `node scripts/demo.mjs` reproduces `44/100 — Hold` from fixtures; `python3 tools/preflight.py` (1 warning); `node --test tests/*.test.js` (36 tests) |
 
 The app needs these scopes (declared in `manifest.yml`):
 
