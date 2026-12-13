@@ -12,7 +12,7 @@
   "dependencies": {
     "@forge/api": "latest",
     "@forge/bridge": "latest",
-    "@forge/react": "latest",
+    "@forge/react": "^12.6.1",
     "@forge/resolver": "latest",
     "react": "^18.3.1"
   }

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
+import * as ForgeReact from '@forge/react';
 import {
   Box,
   Button,
-  ForgeReconciler,
   Heading,
   Inline,
   Lozenge,
@@ -14,6 +14,12 @@ import {
   Strong,
   Text,
 } from '@forge/react';
+
+// @forge/react exposes the reconciler as the module default in v12 and as a
+// named export in earlier versions. Take whichever the installed version has:
+// a missing one throws at module scope, which leaves the Jira panel on its
+// loading skeleton with no resolver invocation.
+const ForgeReconciler = ForgeReact.ForgeReconciler ?? ForgeReact.default;
 
 const TONE = {
   success: 'success',
@@ -137,10 +143,14 @@ function ShipGatePanel() {
 }
 
 // UI Kit 2 (render: native) mounts the panel only through ForgeReconciler.
-ForgeReconciler.render(
-  <React.StrictMode>
-    <ShipGatePanel />
-  </React.StrictMode>
-);
+if (ForgeReconciler && typeof ForgeReconciler.render === 'function') {
+  ForgeReconciler.render(
+    <React.StrictMode>
+      <ShipGatePanel />
+    </React.StrictMode>
+  );
+} else {
+  console.error('[shipgate] @forge/react did not provide ForgeReconciler');
+}
 
 export default ShipGatePanel;
