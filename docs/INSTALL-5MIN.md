@@ -22,13 +22,14 @@ A browser opens; approve the CLI. Confirm with `forge whoami`.
 ## 2. Install dependencies and check the manifest
 
 ```sh
-cd work/codegeist-2026
+cd shipgate    # the cloned repository root
 npm install
 python3 tools/preflight.py
 ```
 
 `Manifest OK` means the actions, functions, skill directory and `app.rovo` metadata all
-agree. If it prints `app.id is still the placeholder`, that is expected before step 3.
+agree. The repository ships with the app id registered for this project; to deploy it
+under your own account, delete the `id:` line as noted in step 3.
 
 ## 3. Register the app
 
